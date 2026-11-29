@@ -150,7 +150,7 @@ var sales = salesText.split("#")[1] || '';
         if (fulfillmentReady.ready) {
           form.addButton({ id: 'custpage_csr_create_fulfillments', label: 'Create Fulfillment', functionName: 'window.tcCsrCreateFulfillments()' });
           var fulfillmentConfig = JSON.stringify({ csrId: String(recordId), url: url.resolveScript({
-            scriptId: 'customscript_tc_csr_automation', deploymentId: 'customdeploy_tc_csr_automation'
+            scriptId: 'customscript_tc_csr_create_if', deploymentId: 'customdeploy_tc_csr_create_if'
           }) }).replace(/</g, '\\u003c');
           form.addField({ id: 'custpage_csr_fulfillment_popup', type: ui.FieldType.INLINEHTML, label: 'Fulfillment Progress' }).defaultValue =
             '<script>(' + installFulfillmentPopup.toString() + ')(' + fulfillmentConfig + ');</script>';

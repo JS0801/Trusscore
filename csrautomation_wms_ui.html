@@ -1169,7 +1169,7 @@
             <div class="modal-body">
                 <div class="modal-details" id="modalDetails"></div>
                 <div class="input-group" style="margin-bottom:15px;">
-                    <label>Quantity to Fulfill</label>
+                    <label>Quantity to Pick</label>
                     <input type="number" id="qtyToFulfill" class="scan-input" placeholder="Enter quantity...">
                 </div>
                 <div id="lotEntryGroup" class="input-group" style="margin-bottom:0;">
@@ -2502,13 +2502,13 @@
             if (isFullyPicked) {
                 suggestedQtyHtml = `
                 <div style="margin-top:5px; padding:5px; background:#d4edda; border:1px solid #c3e6cb; border-radius:3px; font-weight:600; color:#155724;">
-                    Item already fulfilled.
+                    Already picked.
                 </div>
                 `;
             } else {
                 suggestedQtyHtml = `
                 <div style="margin-top:5px; padding:5px; background:#fff8e1; border:1px solid #ffe082; border-radius:3px; font-weight:600;">
-                    Suggested Fulfill Qty: ${defaultQty}
+                    Suggested Pick Qty: ${defaultQty}
                 </div>
                 `;
             }

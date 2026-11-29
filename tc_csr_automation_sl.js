@@ -2,7 +2,7 @@
  * @NApiVersion 2.1
  * @NScriptType Suitelet
  */
-define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/query', 'N/https'], (search, record, file, log, runtime, format, query, https) => {
+define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/query', 'N/https', 'N/url', './tc_csr_fulfillment_state'], (search, record, file, log, runtime, format, query, https, nsUrl, fulfillmentState) => {
 
     const HTML_FILE_ID = '3399943';
 
@@ -74,7 +74,11 @@ define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/q
             }
 
             try {
-                if (action === 'getData') {
+                if (action === 'getCsrFulfillmentState' || action === 'createCsrSalesOrderFulfillment') {
+                    const data = action === 'getCsrFulfillmentState' ? getCsrFulfillmentState(body.payload || {}) : createCsrSalesOrderFulfillment(body.payload || {});
+                    context.response.setHeader({ name: 'Content-Type', value: 'application/json' });
+                    context.response.write(JSON.stringify({ success: true, data }));
+                } else if (action === 'getData') {
                     const data = getCsrData(body.payload || {});
                     context.response.setHeader({ name: 'Content-Type', value: 'application/json' });
                     context.response.write(JSON.stringify({ success: true, data: data }));
@@ -1118,7 +1122,40 @@ define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/q
         }
     };
 
-    const createItemFulfillment = (payload) => {
+    const getCsrFulfillmentState = payload => fulfillmentState.getState(payload.csrId);
+
+    const createCsrSalesOrderFulfillment = payload => {
+        const csrId = String(payload.csrId || ''), soId = String(payload.salesOrderId || '');
+        if (!/^\d+$/.test(csrId) || !/^\d+$/.test(soId)) throw new Error('CSR and sales order IDs are required.');
+        let state = fulfillmentState.getState(csrId);
+        let order = state.orders.find(o => o.id === soId);
+        if (!order) throw new Error('Sales order does not belong to this CSR.');
+        if (order.completed) return { fulfillments: order.fulfillments };
+        if (!state.ready || !order.ready) throw new Error(order.error || state.reason || 'CSR is not ready for fulfillment.');
+        const lock = record.create({ type: 'customrecord_tc_csr_if_lock', isDynamic: false });
+        const key = 'TC_CSR_IF_' + csrId + '_' + soId;
+        lock.setValue({ fieldId: 'name', value: key });
+        lock.setValue({ fieldId: 'externalid', value: key });
+        let lockId;
+        try { lockId = lock.save(); }
+        catch (e) { throw new Error('Could not acquire fulfillment lock. Another request may be processing this order, or setup needs attention. Refresh to check results. Details: ' + e.message); }
+        let saveAttempted = false;
+        try {
+            state = fulfillmentState.getState(csrId);
+            order = state.orders.find(o => o.id === soId);
+            if (order && order.completed) return { fulfillments: order.fulfillments };
+            if (!order || !order.ready || !state.ready) throw new Error((order && order.error) || state.reason || 'CSR readiness changed. Refresh and review.');
+            const result = createItemFulfillment({ csrId, group: { lines: order.lines } }, () => { saveAttempted = true; });
+            if (!result.success) throw new Error(result.error);
+            return { fulfillments: result.data.ifIds.map(id => ({ id, name: 'IF #' + id,
+                url: nsUrl.resolveRecord({ recordType: record.Type.ITEM_FULFILLMENT, recordId: id }) })) };
+        } finally {
+            // Keep the lock after a save attempt, even if its outcome is uncertain.
+            if (!saveAttempted) record.delete({ type: 'customrecord_tc_csr_if_lock', id: lockId });
+        }
+    };
+
+    const createItemFulfillment = (payload, beforeSave) => {
         const { group, csrId } = payload;
         try {
             if (!group || !group.lines || group.lines.length === 0) {
@@ -1238,6 +1275,19 @@ define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/q
                     fulfillmentLines.push({ ifRecord, line: i, itemId, locationId, match });
                 }
             });
+
+            if (beforeSave) {
+                pendingFulfillments.forEach(({ ifRecord, fulfillMap }) => {
+                    const matched = fulfillmentLines.filter(entry => entry.ifRecord === ifRecord);
+                    if (matched.length !== Object.keys(fulfillMap).length) {
+                        throw new Error('Some CSR sales order lines are no longer fulfillable. Refresh and review before retrying.');
+                    }
+                    matched.forEach(entry => {
+                        const available = Number(ifRecord.getSublistValue({ sublistId: 'item', fieldId: 'quantity', line: entry.line })) || 0;
+                        if (available + 0.00000001 < entry.match.quantity) throw new Error('Remaining fulfillable quantity is less than the CSR quantity.');
+                    });
+                });
+            }
 
             const binItems = {};
             if (itemIds.size) eachPage(search.create({
@@ -1359,6 +1409,7 @@ define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/q
                     ifRecord.commitLine({ sublistId: 'item' });
                 }
                 if (!fulfilledAny) return;
+                if (beforeSave) beforeSave();
                 const ifId = ifRecord.save({ enableSourcing: true, ignoreMandatoryFields: true });
                 log.debug('Item Fulfillment Created', ifId);
                 ifIds.push(ifId);
@@ -1368,7 +1419,7 @@ define(['N/search', 'N/record', 'N/file', 'N/log', 'N/runtime', 'N/format', 'N/q
                 if (csrId) {
                     updateCsrPickTasksStatus(csrId, 'staged');
                 }
-                return { success: true, data: { message: `Successfully created ${ifIds.length} Item Fulfillment(s).` } };
+                return { success: true, data: { ifIds, message: `Successfully created ${ifIds.length} Item Fulfillment(s).` } };
             } else {
                 return { success: false, error: 'Failed to create Item Fulfillments. Please check the logs for more details.' };
             }

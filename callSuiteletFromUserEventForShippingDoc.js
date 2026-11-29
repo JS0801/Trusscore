@@ -107,74 +107,143 @@ var sales = salesText.split("#")[1] || '';
       log.debug('customermail', customermail)
 
 
-      var buttonScript = "window.open('" + scriptUrl + "&recId=" + recordId + "', '_blank');";
-      var buttonScript2 = "window.open('" + scriptUrl + "&recIdBOL=" + recordId + "&newPDF=" + newPDF + "&market=" + market + "', '_blank');";
-      var buttonScript3 = "window.open('" + scriptUrl + "&recIdLoad=" + recordId + "', '_blank');";
-      //  if (market) var buttonScript4 = "window.open('" + scriptUrl + "&recIdPforma=" + recordId + "&market=" + recordId + "', '_blank');";
-      //   else 
-      var buttonScript4 = "window.open('" + scriptUrl + "&recIdPforma=" + recordId + "&newPDF=" + newPDF + "&market=" + market + "', '_blank');";
-      var buttonScript5 = "window.open('" + scriptUrl + "&recIdPUsmac=" + recordId + "', '_blank');";
-
-
-      form.addButton({
-        id: 'custpage_my_button',
-        label: 'Print Packing Slip',
-        functionName: buttonScript
-      });
-
-      form.addButton({
-        id: 'custpage_my_button2',
-        label: 'Print BOL',
-        functionName: buttonScript2
-      });
-
-      form.addButton({
-        id: 'custpage_my_button3',
-        label: 'Print Load Confirmation',
-        functionName: buttonScript3
-      });
-
-      form.addButton({
-        id: 'custpage_my_button4',
-        label: 'Print Invoice',
-        functionName: buttonScript4
-      });
-
-      form.addButton({
-        id: 'custpage_my_button5',
-        label: 'Print USMCA',
-        functionName: buttonScript5
-      });
-
-      var baseURL_PROD = "https://6518122.app.netsuite.com";
-      var baseURL_SB = "https://6518122-sb1.app.netsuite.com";
-      var baseURL = baseURL_SB;
-      const envType = runtime.envType;
-      if (envType === runtime.EnvType.PRODUCTION) {
-        baseURL = baseURL_PROD;
+      function makeUrl(base, params) {
+        return base + (base.indexOf('?') === -1 ? '?' : '&') + Object.keys(params).map(function (key) {
+          return encodeURIComponent(key) + '=' + encodeURIComponent(String(params[key]));
+        }).join('&');
       }
-      log.debug("envType", envType + baseURL);
 
-      var buttonScript6 = "window.open('" + baseURL + "/app/common/custom/custrecordentry.nl?rectype=2529&csr=" + recordId + "&salesString=" + salesString + "&poString=" + poString + "&email=" + customermail + "&custid=" + customerid + "&shipdate=" + shipdate + "&salesorder=" + salesorder + "&date=" + date + "&owner=" + owner + "&repmail=" + rep_mail + "&doc=" + doc + "', 'popUpWindow', 'popup=yes,toolbar=no,menubar=no,scrollbars=no,resizable=no,top=0,left=0,width=1100,height=700')"
+      var baseURL = runtime.envType === runtime.EnvType.PRODUCTION
+        ? 'https://6518122.app.netsuite.com'
+        : 'https://6518122-sb1.app.netsuite.com';
+      var emailBase = baseURL + '/app/common/custom/custrecordentry.nl';
+      var menus = {
+        print: [
+          { label: 'Packing Slip', url: makeUrl(scriptUrl, { recId: recordId }) },
+          { label: 'BOL', url: makeUrl(scriptUrl, { recIdBOL: recordId, newPDF: newPDF, market: market }) },
+          { label: 'Load Confirmation', url: makeUrl(scriptUrl, { recIdLoad: recordId }) },
+          { label: 'Invoice', url: makeUrl(scriptUrl, { recIdPforma: recordId, newPDF: newPDF, market: market }) },
+          { label: 'USMCA', url: makeUrl(scriptUrl, { recIdPUsmac: recordId }) }
+        ],
+        email: [
+          { label: 'Email', url: makeUrl(emailBase, {
+            rectype: 2529, csr: recordId, salesString: salesString, poString: poString,
+            email: customermail, custid: customerid, shipdate: shipdate,
+            salesorder: salesorder, date: date, owner: owner, repmail: rep_mail, doc: doc
+          }) },
+          { label: 'Email Load Confirmation', url: makeUrl(emailBase, {
+            rectype: 2529, csrid: recordId, custid: customerid
+          }) }
+        ]
+      };
+
       form.addButton({
-        id: 'custpage_my_button6',
-        label: 'Email',
-        functionName: buttonScript6
+        id: 'custpage_csr_print_docs', label: 'Print Docs',
+        functionName: "window.tcCsrDocumentMenu('print')"
       });
-
-      var currentUserId = runtime.getCurrentUser().id;
-
-
-      // var buttonScript7 = "window.open('https://6518122.app.netsuite.com/app/common/custom/custrecordentry.nl?rectype=2529&csrid=" + recordId + "&custid=" + customerid + "', 'popUpWindow', 'popup=yes,toolbar=no,menubar=no,scrollbars=no,resizable=no,top=0,left=0,width=1100,height=700')"
-      var buttonScript7 = "window.open('" + baseURL + "/app/common/custom/custrecordentry.nl?rectype=2529&csrid=" + recordId + "&custid=" + customerid + "', 'popUpWindow', 'popup=yes,toolbar=no,menubar=no,scrollbars=no,resizable=no,top=0,left=0,width=1100,height=700')"
       form.addButton({
-        id: 'custpage_my_button7',
-        label: 'Email Load Confirmation',
-        functionName: buttonScript7
+        id: 'custpage_csr_email_docs', label: 'Email',
+        functionName: "window.tcCsrDocumentMenu('email')"
       });
-
-
+      var menuField = form.addField({
+        id: 'custpage_csr_document_menu', type: ui.FieldType.INLINEHTML, label: 'Document Actions'
+      });
+      var safeMenus = JSON.stringify(menus).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+      menuField.defaultValue = '<script>(' + installDocumentMenu.toString() + ')(' + safeMenus + ');</script>';
     }
+  }
+
+  function installDocumentMenu(menus) {
+    var closeCurrent = null;
+    window.tcCsrDocumentMenu = function (kind) {
+      if (!menus[kind]) return;
+      if (closeCurrent) closeCurrent();
+      var previousFocus = document.activeElement;
+      var isPrint = kind === 'print';
+      var overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100000;display:flex;align-items:center;justify-content:center;font:14px Arial,sans-serif;';
+      var panel = document.createElement('div');
+      panel.style.cssText = 'background:white;color:#243746;border-radius:8px;padding:24px;width:420px;max-width:90vw;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+      panel.setAttribute('aria-labelledby', 'tc-csr-doc-title');
+      var heading = document.createElement('h2');
+      heading.id = 'tc-csr-doc-title';
+      heading.textContent = isPrint ? 'Print Documents' : 'Email Documents';
+      heading.style.cssText = 'font-size:20px;margin:0 0 16px;';
+      panel.appendChild(heading);
+      var prompt = document.createElement('p');
+      prompt.textContent = isPrint ? 'Select the document to print:' : 'Select the email action:';
+      panel.appendChild(prompt);
+      var radios = [];
+      menus[kind].forEach(function (action, index) {
+        var label = document.createElement('label');
+        label.style.cssText = 'display:block;padding:12px;border:1px solid #d5dde5;border-radius:4px;margin:8px 0;cursor:pointer;';
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'tc-csr-document-action';
+        radio.value = String(index);
+        radio.style.marginRight = '10px';
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(action.label));
+        panel.appendChild(label);
+        radios.push(radio);
+      });
+      var error = document.createElement('p');
+      error.setAttribute('role', 'alert');
+      error.style.color = '#b42318';
+      panel.appendChild(error);
+      var footer = document.createElement('div');
+      footer.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin-top:20px;';
+      function button(text) {
+        var element = document.createElement('button');
+        element.type = 'button';
+        element.textContent = text;
+        element.style.cssText = 'padding:9px 18px;border:1px solid #aebccc;border-radius:4px;cursor:pointer;';
+        footer.appendChild(element);
+        return element;
+      }
+      var cancel = button('Cancel');
+      var submit = button(isPrint ? 'Print' : 'Continue');
+      submit.style.background = '#245b89';
+      submit.style.color = 'white';
+      submit.disabled = true;
+      radios.forEach(function (radio) {
+        radio.addEventListener('change', function () { submit.disabled = false; error.textContent = ''; });
+      });
+      function close() {
+        document.removeEventListener('keydown', onKey, true);
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        closeCurrent = null;
+        if (previousFocus && previousFocus.focus) previousFocus.focus();
+      }
+      function onKey(event) {
+        if (event.key === 'Escape') { event.preventDefault(); close(); }
+        if (event.key === 'Tab') {
+          var focusable = radios.concat([cancel]).concat(submit.disabled ? [] : [submit]);
+          var index = focusable.indexOf(document.activeElement);
+          if (event.shiftKey && index <= 0) { event.preventDefault(); focusable[focusable.length - 1].focus(); }
+          else if (!event.shiftKey && (index === -1 || index === focusable.length - 1)) { event.preventDefault(); focusable[0].focus(); }
+        }
+      }
+      cancel.addEventListener('click', close);
+      overlay.addEventListener('click', function (event) { if (event.target === overlay) close(); });
+      submit.addEventListener('click', function () {
+        var selected = radios.filter(function (radio) { return radio.checked; })[0];
+        if (!selected) return;
+        var target = menus[kind][Number(selected.value)].url;
+        var opened = isPrint ? window.open(target, '_blank') : window.open(target, 'popUpWindow',
+          'popup=yes,toolbar=no,menubar=no,scrollbars=no,resizable=no,top=0,left=0,width=1100,height=700');
+        if (!opened) { error.textContent = 'Please allow popups for NetSuite, then try again.'; return; }
+        close();
+      });
+      panel.appendChild(footer);
+      overlay.appendChild(panel);
+      document.body.appendChild(overlay);
+      closeCurrent = close;
+      document.addEventListener('keydown', onKey, true);
+      radios[0].focus();
+    };
   }
 
   return {

@@ -1,9 +1,9 @@
 /**
- * @NApiVersion 2.x
+ * @NApiVersion 2.1
  * @NScriptType UserEventScript
  * @NModuleScope SameAccount
  */
-define(['N/ui/serverWidget', 'N/url', 'N/record', 'N/runtime', 'N/search'], function (ui, url, record, runtime, search) {
+define(['N/ui/serverWidget', 'N/url', 'N/record', 'N/runtime', 'N/search', './tc_csr_fulfillment_state'], function (ui, url, record, runtime, search, fulfillmentState) {
 
   function beforeLoad(context) {
     if (context.type === context.UserEventType.VIEW) {
@@ -145,6 +145,20 @@ var sales = salesText.split("#")[1] || '';
         id: 'custpage_csr_email_docs', label: 'Email',
         functionName: "window.tcCsrDocumentMenu('email')"
       });
+      try {
+        var fulfillmentReady = fulfillmentState.getState(recordId);
+        if (fulfillmentReady.ready) {
+          form.addButton({ id: 'custpage_csr_create_fulfillments', label: 'Create Fulfillment', functionName: 'window.tcCsrCreateFulfillments()' });
+          var fulfillmentConfig = JSON.stringify({ csrId: String(recordId), url: url.resolveScript({
+            scriptId: 'customscript_tc_csr_automation', deploymentId: 'customdeploy_tc_csr_automation'
+          }) }).replace(/</g, '\\u003c');
+          form.addField({ id: 'custpage_csr_fulfillment_popup', type: ui.FieldType.INLINEHTML, label: 'Fulfillment Progress' }).defaultValue =
+            '<script>(' + installFulfillmentPopup.toString() + ')(' + fulfillmentConfig + ');</script>';
+        }
+      } catch (e) {
+        log.error('CSR fulfillment readiness', e);
+      }
+
       var menuField = form.addField({
         id: 'custpage_csr_document_menu', type: ui.FieldType.INLINEHTML, label: 'Document Actions'
       });
@@ -243,6 +257,91 @@ var sales = salesText.split("#")[1] || '';
       closeCurrent = close;
       document.addEventListener('keydown', onKey, true);
       radios[0].focus();
+    };
+  }
+
+  function installFulfillmentPopup(config) {
+    var active = false;
+    window.tcCsrCreateFulfillments = function () {
+      if (active) return;
+      active = true;
+      var running = false, rows = [], previousFocus = document.activeElement;
+      var overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100001;display:flex;align-items:center;justify-content:center;font:14px Arial;';
+      var panel = document.createElement('div');
+      panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Create Fulfillments');
+      panel.style.cssText = 'background:white;color:#243746;padding:24px;border-radius:8px;width:850px;max-width:92vw;max-height:85vh;overflow:auto;';
+      var title = document.createElement('h2'); title.textContent = 'Create Fulfillments'; panel.appendChild(title);
+      var summary = document.createElement('p'); summary.setAttribute('aria-live', 'polite'); summary.textContent = 'Checking sales orders…'; panel.appendChild(summary);
+      var table = document.createElement('table'); table.style.cssText = 'width:100%;border-collapse:collapse;text-align:left;';
+      var header = table.createTHead().insertRow();
+      ['Sales Order', 'Status', 'Item Fulfillment / Details'].forEach(function (text) { var th = document.createElement('th'); th.textContent = text; th.style.padding = '10px'; header.appendChild(th); });
+      var body = table.createTBody(); panel.appendChild(table);
+      var footer = document.createElement('div'); footer.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin-top:20px;';
+      var retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry Failed'; retry.hidden = true;
+      var close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close';
+      [retry, close].forEach(function (b) { b.style.cssText = 'padding:10px 16px;cursor:pointer;'; footer.appendChild(b); });
+      panel.appendChild(footer); overlay.appendChild(panel); document.body.appendChild(overlay);
+      function beforeUnload(e) { if (running) { e.preventDefault(); e.returnValue = ''; } }
+      window.addEventListener('beforeunload', beforeUnload);
+      function closePopup() {
+        if (running) return;
+        document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('beforeunload', beforeUnload); overlay.remove(); active = false;
+        if (previousFocus) previousFocus.focus();
+        window.location.reload();
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); closePopup(); }
+        if (e.key === 'Tab') {
+          var controls = Array.prototype.slice.call(panel.querySelectorAll('a[href],button:not([disabled])')).filter(function (x) { return !x.hidden; });
+          if (!controls.length) { e.preventDefault(); return; }
+          var i = controls.indexOf(document.activeElement);
+          if (e.shiftKey && i <= 0) { e.preventDefault(); controls[controls.length - 1].focus(); }
+          else if (!e.shiftKey && (i === -1 || i === controls.length - 1)) { e.preventDefault(); controls[0].focus(); }
+        }
+      }
+      document.addEventListener('keydown', onKey, true); close.onclick = closePopup; close.focus();
+      function api(action, payload) {
+        return fetch(config.url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action, payload: payload }) })
+          .then(function (response) { if (!response.ok) throw new Error('Request failed (' + response.status + ').'); return response.text(); })
+          .then(function (text) { var data; try { data = JSON.parse(text); } catch (e) { throw new Error('Session expired or unexpected server response. Refresh and check existing fulfillments before retrying.'); } if (!data.success) throw new Error(data.error || 'Request failed.'); return data.data; });
+      }
+      function show(row, status, details) {
+        row.status = status; row.statusCell.textContent = status; row.detailCell.textContent = '';
+        if (typeof details === 'string') row.detailCell.textContent = details;
+        else (details || []).forEach(function (f) { var a = document.createElement('a'); a.textContent = f.name || 'IF #' + f.id; a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.style.marginRight = '10px'; row.detailCell.appendChild(a); });
+      }
+      function progress() { summary.textContent = rows.filter(function (r) { return r.status === 'Completed'; }).length + ' of ' + rows.length + ' sales orders completed.' + (running ? ' Keep this popup open.' : ''); }
+      async function run() {
+        running = true; close.disabled = true; retry.hidden = true;
+        var queue = rows.filter(function (r) { return r.status === 'Waiting' || r.status === 'Failed'; });
+        queue.forEach(function (r) { show(r, 'Waiting', ''); }); progress();
+        async function worker() {
+          while (queue.length) {
+            var row = queue.shift(); show(row, 'Creating…', '');
+            try { var result = await api('createCsrSalesOrderFulfillment', { csrId: config.csrId, salesOrderId: row.id }); show(row, 'Completed', result.fulfillments); }
+            catch (e) { show(row, 'Failed', e.message); }
+            progress();
+          }
+        }
+        await Promise.all([worker(), worker()]);
+        running = false; close.disabled = false; retry.hidden = !rows.some(function (r) { return r.status === 'Failed'; }); progress();
+      }
+      retry.onclick = run;
+      api('getCsrFulfillmentState', { csrId: config.csrId }).then(function (state) {
+        title.textContent = 'Create Fulfillments — ' + state.csrNumber;
+        rows = state.orders.map(function (order) {
+          var tr = body.insertRow(), name = tr.insertCell(), statusCell = tr.insertCell(), detailCell = tr.insertCell();
+          [name, statusCell, detailCell].forEach(function (td) { td.style.cssText = 'padding:10px;border-bottom:1px solid #d5dde5;'; });
+          name.textContent = order.name;
+          var row = { id: order.id, statusCell: statusCell, detailCell: detailCell };
+          show(row, order.completed ? 'Completed' : order.ready ? 'Waiting' : 'Not Ready', order.completed ? order.fulfillments : order.error);
+          return row;
+        });
+        if (state.ready) return run();
+        summary.textContent = state.reason || (rows.every(function (r) { return r.status === 'Completed'; }) ? 'All fulfillments are already complete.' : 'CSR is not ready. Review the details, then refresh the CSR.');
+      }).catch(function (e) { summary.textContent = e.message; });
     };
   }
 

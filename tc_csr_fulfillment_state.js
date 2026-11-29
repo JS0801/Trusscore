@@ -1,6 +1,6 @@
 /** @NApiVersion 2.1 
  * @NModuleScope SameAccount 
- * */
+ **/
 define(['N/record', 'N/search', 'N/url'], (record, search, url) => {
     const checked = v => v === true || v === 'T';
     const same = (a, b) => Math.abs(Number(a) - Number(b)) < 0.00000001;

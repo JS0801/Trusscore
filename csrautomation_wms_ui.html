@@ -2096,6 +2096,11 @@
 
                 renderedCount++;
                 const totalOpen = (g.lines || []).reduce((acc, l) => acc + (parseFloat(l.quantity || 0) - parseFloat(l.quantityShipRecv || 0)), 0);
+                const readyForFulfillment = !g.ifCreated && (g.lines || []).length > 0 && g.lines.every(l => {
+                    const required = parseFloat(l.quantity || 0);
+                    return required === parseFloat(l.pickedQty || 0) &&
+                        (!requiresLot(l) || required === parseFloat(l.stagingQty || 0));
+                });
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'list-item';
 
@@ -2106,7 +2111,7 @@
                     <div class="item-content">
                         <div class="item-row main">
                             <span>${g.tranid || 'Unknown CSR'}</span>
-                            <span class="tag" style="background: ${g.ifCreated ? '#27ae60' : '#5c799a'}; color: white; padding: 2px 8px;">${g.ifCreated ? 'Fulfilled' : totalOpen + ' Open'}</span>
+                            <span class="tag" style="background: ${g.ifCreated || readyForFulfillment ? '#27ae60' : '#5c799a'}; color: white; padding: 2px 8px;">${g.ifCreated ? 'Fulfilled' : readyForFulfillment ? 'Ready for Fulfillment' : totalOpen + ' Open'}</span>
                         </div>
                         <div class="item-row sub">
                             <span>Ship: <strong>${g.shipDate || '-'}</strong> | Loc: <strong>${g.shipLoc || '-'}</strong></span>
@@ -2260,7 +2265,8 @@
                     bulkFulfill.style = 'padding:12px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:flex-end;';
                     if (isFullyStaged) {
                         bulkFulfill.innerHTML = `
-                            <button class="btn btn-primary" onclick="createItemFulfillment('${groupId}')" style="padding: 6px 16px; font-size: 14px; background: #27ae60; border-color: #2ecc71;">
+                            <span style="color:#2e7d32;font-weight:600;">Fulfill this on the CSR page.</span>
+                            <button hidden class="btn btn-primary" onclick="createItemFulfillment('${groupId}')" style="display:none; padding: 6px 16px; font-size: 14px; background: #27ae60; border-color: #2ecc71;">
                                 Finalize & Create Item fulfillment
                             </button>
                         `;

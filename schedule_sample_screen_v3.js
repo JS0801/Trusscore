@@ -1139,12 +1139,17 @@ define([
             label: 'Shipping City'
         });
 
-        sublist.addField({
-            id: 'custpage_custshipto',
-            type: serverWidget.FieldType.TEXT,
-            label: 'Ship To Address'
-        });
+       sublist.addField({
+    id: 'custpage_shipname',
+    type: serverWidget.FieldType.TEXT,
+    label: 'Ship to'
+});
 
+sublist.addField({
+    id: 'custpage_shipadd',
+    type: serverWidget.FieldType.TEXTAREA,
+    label: 'Shipping Address'
+});
         sublist.addField({
             id: 'custpage_qty',
             type: serverWidget.FieldType.TEXT,
@@ -1398,19 +1403,9 @@ define([
             if (!isEmpty(resultArray[i].getValue('shipcity'))) {
                 setLineValue(sublistObj, 'custpage_custcity', i, safe(resultArray[i].getValue('shipcity')));
 
-                const shipAddressee = safe(resultArray[i].getValue('shipaddressee'));
-                const shipAttention = safe(resultArray[i].getValue('shippingattention'));
-
-                if (shipAddressee && shipAttention) {
-                    const newShipTo = shipAttention + ' - ' + shipAddressee;
-                    setLineValue(sublistObj, 'custpage_custshipto', i, newShipTo);
-                } else if (!shipAddressee && shipAttention) {
-                    const newShipTo = shipAttention;
-                    setLineValue(sublistObj, 'custpage_custshipto', i, newShipTo);
-                } else if (shipAddressee && !shipAttention) {
-                    const newShipTo = shipAddressee;
-                    setLineValue(sublistObj, 'custpage_custshipto', i, newShipTo);
-                }
+               setLineValue(sublistObj, 'custpage_shipname', i, safe(resultArray[i].getValue('shippingattention')));
+               setLineValue(sublistObj, 'custpage_shipadd', i, safe(resultArray[i].getValue('shipaddress')));
+              
                 // setLineValue(sublistObj, 'custpage_custshipto', i, safe(resultArray[i].getValue('shipaddress')));
             }
             if (!isEmpty(resultArray[i].getValue('custcol_tc_cust_req_date'))) {
@@ -1765,6 +1760,17 @@ define([
                     name: 'entity',
                     summary: search.Summary.GROUP
                 }),
+              search.createColumn({
+                 name: 'shippingattention',
+                 summary: search.Summary.GROUP,
+                 label: 'Ship To'
+                }),
+
+              search.createColumn({
+                 name: 'shipaddress',
+                 summary: search.Summary.GROUP,
+                 label: 'Shipping Address'
+                  }),
                 // Ship City
                 search.createColumn({
                     name: 'shipcity',

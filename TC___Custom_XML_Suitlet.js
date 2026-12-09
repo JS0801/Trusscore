@@ -379,6 +379,7 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         const sl = findLineSublist(rec);
         const count = rec.getLineCount({ sublistId: sl });
         const raw = [];
+        const noValueLines = [];   // WILLSON v3: product lines dropped only because they have no market value
         let crates = 0;
         for (let i = 0; i < count; i++) {
             if (chk(lineV(rec, sl, 'custcol_ds_remove', i))) continue;
@@ -386,7 +387,14 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
             const unit = num(lineV(rec, sl, 'custcol_tc_market_value', i));
             const value = num(lineV(rec, sl, 'custcol_tc_extended_market_value', i)) || unit * qty;
             crates += num(lineV(rec, sl, 'custcol_tc_crate_size', i));
-            if (!qty || !value) continue;                       // skips fee lines (e.g. Crating Fee $0)
+            if (!qty) continue;
+            if (!value) {
+                // Fee lines (CRATING, BOXFEE = product group "Non Inventory Items", or no HS code) are skipped quietly.
+                // Any other line with no market value is reported, so goods can't silently drop out of the file.
+                const isFee = !lineV(rec, sl, 'custcol_line_hs_code', i) || /NON INVENTORY/.test(up(lineT(rec, sl, 'custcol_tc_product_group', i)));
+                if (!isFee) noValueLines.push(`CSR line ${i + 1} (${up(String(lineT(rec, sl, 'custcol_tc_item', i)).split(':').pop())}, qty ${qty})`);
+                continue;
+            }
 
             const itemId = lineV(rec, sl, 'custcol_tc_item', i);
             const item = getItemInfo(itemId);
@@ -452,7 +460,10 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         const pkgCount = num(getV(rec, 'custbodycustbody_tc_number_pkgs')) || crates;
         const pkgUom = willsonUom('PKG');   // WILLSON v3: Eric wants PK
         const groups = Array.from(new Set(raw.map((l) => l.group).filter(Boolean)));
-        const descGoods = (up(getV(rec, 'custbody_tc_commodity')) || groups.join(', ') || 'PVC PROFILES').slice(0, 70);
+        // WILLSON v3: Commodity is free text and some CSRs just say "Yes"; ignore yes/no style values
+        const commodity = up(getV(rec, 'custbody_tc_commodity'));
+        const commodityOk = commodity && !/^(Y|YES|N|NO|T|F|TRUE|FALSE|N\/A|NA)$/.test(commodity);
+        const descGoods = ((commodityOk ? commodity : '') || groups.join(', ') || 'PVC PROFILES').slice(0, 70);
         const headerUom = willsonUom(lines.length ? lines[0].uom : 'PCS');   // WILLSON v3: Eric wants CT, not CRT
 
         // ---------- parties ----------
@@ -654,6 +665,13 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         out.push('</SHIPMENT>');
         // WILLSON v3: problems Willson would reject. With STRICT on, no file is made and the list is shown instead.
         const problems = [];
+        const TAX_OK = /^\d{2}-\d{9}$/;   // NN-NNNNNNN00 after formatTaxId (9-digit IRS number)
+        noValueLines.forEach((n) => problems.push(`${n}: has a shipping quantity but no Market Value, so it was left out. Fill in Market Value on the CSR line.`));
+        if (!lines.length) problems.push(`No invoice lines: no CSR line has both a shipping quantity and a market value.`);
+        else if (totValue <= 0) problems.push(`Total invoice value is 0.`);
+        if (grossWeight <= 0) problems.push(`Gross weight is 0. Fill in the final calculated weight or the line item weights on the CSR.`);
+        if (byTax && !TAX_OK.test(byTax)) problems.push(`Buyer (BY) tax ID "${byTax}" is not a valid 9-digit IRS number.`);
+        if (ucTax && !TAX_OK.test(ucTax)) problems.push(`Consignee (UC) tax ID "${ucTax}" is not a valid 9-digit IRS number.`);
         if (!byTax) problems.push(`Buyer (BY) has no tax ID / IRS number. Willson requires it. Add it to the CSR Buyer Tax ID field, or type "TAX ID 123456789" in the delivery address.`);
         if (totValue > 2500 && !ucTax) problems.push(`Consignee (UC) has no tax ID and the invoice is over $2,500. Add it to the CSR Consignee Tax ID field, or type "TAX ID 123456789" in the delivery address.`);
         lines.forEach((l, idx) => {

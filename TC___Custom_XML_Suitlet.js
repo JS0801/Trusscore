@@ -50,8 +50,8 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         // WILLSON v3: Willson unit codes (Eric: PK = package, CT = carton). TODO ERIC: confirm the rest.
         WILLSON_UOM: { PKG: 'PK', CRT: 'CT', CTN: 'CT' },
         STRICT: true,                  // WILLSON v3: true = refuse to build a file Willson would reject, and list why
-        // WILLSON v3: Master Bill counter (Eric: start TC00000001, +1 per XML). Leave blank until Dhruv creates them;
-        // until then the number is still built from the CSR id.
+        // WILLSON v3: Master Bill counter (Eric: start TC00000001, +1 per XML). Fill in all four once the
+        // counter record and CSR field exist; while any is blank the number is still built from the CSR id.
         MASTER_BILL_FIELD: '',         // CSR body field that stores the assigned Master Bill, e.g. 'custbody_tc_willson_master_bill'
         COUNTER_RECORD_TYPE: '',       // custom record holding the last number, e.g. 'customrecord_tc_willson_mb_counter'
         COUNTER_RECORD_ID: '',         // internal id of the single counter row
@@ -266,23 +266,36 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         return parts.length ? parts : [l];
     };
 
-    // TC + 8 digits. For now built from the CSR internal id, so it is unique per CSR and never reused.
-    // TODO: before go-live switch to a counter record so replacements can get a new number.
+    // TC + 8 digits. Fallback while the counter is not set up: built from the CSR internal id, unique per CSR.
     const masterBillFromId = (rec) => CONFIG.MASTER_BILL_PREFIX + String(rec.id).replace(/[^0-9]/g, '').slice(-8).padStart(8, '0');
-    // WILLSON v3: once Dhruv sets up the counter, each CSR gets the next TC######## once and keeps it,
+    // WILLSON v3: once the counter is set up, each CSR gets the next TC######## once and keeps it,
     // so clicking the button again re-uses the same number instead of burning a new one.
+    // Two users clicking at the same moment: NetSuite refuses to save a counter row that changed after it
+    // was loaded (RCRD_HAS_BEEN_CHANGED), so we reload and try again. No two CSRs can get the same number.
+    const COUNTER_TRIES = 5;
     const masterBillFor = (rec) => {
         if (!CONFIG.MASTER_BILL_FIELD || !CONFIG.COUNTER_RECORD_TYPE || !CONFIG.COUNTER_RECORD_ID || !CONFIG.COUNTER_FIELD) return masterBillFromId(rec);
         const stored = getV(rec, CONFIG.MASTER_BILL_FIELD);
         if (stored) return String(stored);
-        const counter = record.load({ type: CONFIG.COUNTER_RECORD_TYPE, id: CONFIG.COUNTER_RECORD_ID });
-        const next = num(counter.getValue({ fieldId: CONFIG.COUNTER_FIELD })) + 1;
-        counter.setValue({ fieldId: CONFIG.COUNTER_FIELD, value: next });
-        counter.save();
+        let next = 0;
+        for (let attempt = 1; attempt <= COUNTER_TRIES; attempt++) {
+            try {
+                const counter = record.load({ type: CONFIG.COUNTER_RECORD_TYPE, id: CONFIG.COUNTER_RECORD_ID });
+                next = num(counter.getValue({ fieldId: CONFIG.COUNTER_FIELD })) + 1;
+                counter.setValue({ fieldId: CONFIG.COUNTER_FIELD, value: next });
+                counter.save();
+                break;
+            } catch (e) {
+                if (e && e.name === 'RCRD_HAS_BEEN_CHANGED' && attempt < COUNTER_TRIES) continue;
+                throw e;
+            }
+        }
         const mb = CONFIG.MASTER_BILL_PREFIX + String(next).padStart(8, '0');
         record.submitFields({ type: rec.type, id: rec.id, values: { [CONFIG.MASTER_BILL_FIELD]: mb } });
         return mb;
     };
+
+    const MASTER_BILL_TOKEN = '__TC_MASTER_BILL__';   // WILLSON v3: swapped for the real number in onRequest
 
     /* --------------------- item record (manufacturer) -------------------- */
     const ITEM_COLS = ['itemid', 'manufacturer', 'manufactureraddr1', 'manufacturercity', 'manufacturerstate', 'countryofmanufacture', 'mpn'];
@@ -336,7 +349,9 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         const invNo = getV(rec, 'tranid') || String(rec.id);
         const invDate = ymd(getV(rec, 'custbody_tc_actual_ship_date')) || ymd(getV(rec, 'custbody_tc_schedule_shipment_date')) || ymd(getV(rec, 'trandate'));
         const etaDate = invDate;   // WILLSON v2: guide = date goods cross the border, i.e. ship date (was expected DELIVERY date)
-        const masterBill = masterBillFor(rec);   // WILLSON v2
+        // WILLSON v3: placeholder only. The real Master Bill is assigned in onRequest after the checks pass,
+        // so a CSR that is blocked never takes a number from the counter.
+        const masterBill = MASTER_BILL_TOKEN;
         const mot = chk(getV(rec, 'custbody_tc_rail')) ? '20' : chk(getV(rec, 'custbody_tc_ocean')) ? '11' : chk(getV(rec, 'custbody_tc_air')) ? '40' : '30';
 
         // Exporter / ship-from = shipping location (Trusscore Alberta Inc.)
@@ -639,8 +654,8 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
         out.push('</SHIPMENT>');
         // WILLSON v3: problems Willson would reject. With STRICT on, no file is made and the list is shown instead.
         const problems = [];
-        if (!byTax) problems.push(`Buyer (BY) has no tax ID / IRS number. Eric: it is required. Add it to the CSR Buyer Tax ID field or the ship-to address.`);
-        if (totValue > 2500 && !ucTax) problems.push(`Consignee (UC) has no tax ID and the invoice is over $2,500.`);
+        if (!byTax) problems.push(`Buyer (BY) has no tax ID / IRS number. Willson requires it. Add it to the CSR Buyer Tax ID field, or type "TAX ID 123456789" in the delivery address.`);
+        if (totValue > 2500 && !ucTax) problems.push(`Consignee (UC) has no tax ID and the invoice is over $2,500. Add it to the CSR Consignee Tax ID field, or type "TAX ID 123456789" in the delivery address.`);
         lines.forEach((l, idx) => {
             const n = `Line ${idx + 1} (${l.partNo})`;
             if (!/^\d{10}$/.test(l.hts)) problems.push(`${n}: HTS "${l.hts || 'blank'}" is not 10 digits.`);
@@ -666,10 +681,12 @@ define(['N/record', 'N/search', 'N/file', 'N/format', 'N/log', 'N/query'], (reco
                     + `<p>Fix these first:</p><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></body></html>`);
                 return;
             }
+            // WILLSON v3: take a Master Bill number only now, when the XML is actually being created
+            const finalXml = xml.split(MASTER_BILL_TOKEN).join(masterBillFor(rec));
             const f = file.create({
                 name: `CSR_${String(invNo).replace(/[^A-Za-z0-9_-]/g, '_')}_customs.xml`,
                 fileType: file.Type.XMLDOC,
-                contents: xml,
+                contents: finalXml,
                 encoding: file.Encoding.UTF8
             });
             if (CONFIG.SAVE_TO_FOLDER_ID) { f.folder = CONFIG.SAVE_TO_FOLDER_ID; f.save(); }

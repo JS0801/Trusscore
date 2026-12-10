@@ -550,7 +550,7 @@ define(['N/record', 'N/file', 'N/search', 'N/log'], function(record, file, searc
       const paymentMethodRaw = stagingRec.getValue({ fieldId: 'custrecord_vendor_payment_method' });
       const bankFileFormatId = mapPaymentMethodToFileFormat(paymentMethodRaw) ||
         mapPaymentMethodToFileFormat(H.bank_custpage_2663_entity_file_format);
-      const bankName = stagingRec.getValue({ fieldId: 'custrecord_vendor_bank_name' }) ||
+      const bankName = stagingRec.getValue({ fieldId: 'name' }) ||
         BK.bank_name ||
         BK.bank_H_bank_name ||
         '';

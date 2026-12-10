@@ -486,6 +486,7 @@ define(['N/record', 'N/file', 'N/search', 'N/log'], function(record, file, searc
       if (terms && terms != 0) safeSet(vendorRec, 'terms', terms, null, errors, 'Set Vendor Terms');
 
       vendorRec.setValue({ fieldId: 'isperson', value: isPerson ? 'T' : 'F' });
+      safeSet(vendorRec, 'custentity_created_from', stagingId, null, errors, 'Set Vendor Staging Record Link');
 
       addAddress(vendorRec, {
         addr1: SH.shipping_addr1,

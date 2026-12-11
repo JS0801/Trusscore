@@ -23,8 +23,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Reprint Request</name>
-      <positionx>463</positionx>
-      <positiony>53</positiony>
+      <positionx>473</positionx>
+      <positiony>-197</positiony>
       <workflowactions triggertype="BEFORELOAD">
         <addbuttonaction scriptid="workflowaction344">
           <buttondescription></buttondescription>
@@ -544,14 +544,68 @@
             </parameters>
           </initcondition>
         </workflowtransition>
+        <workflowtransition scriptid="workflowtransition391">
+          <buttonaction></buttonaction>
+          <conditionsavedsearch></conditionsavedsearch>
+          <contexttypes>ACTION|BANKCONNECTIVITY|BANKSTATEMENTPARSER|BUNDLEINSTALLATION|CLIENT|CSVIMPORT|CUSTOMGLLINES|CUSTOMMASSUPDATE|RECORDACTION|CUSTOMTOOL|DATASETBUILDER|DEBUGGER|EMAILCAPTURE|EVENTSUBSCRIBER|FICONNECTIVITY|FIPARSER|MAPREDUCE|OCRPLUGIN|OFFLINECLIENT|OTHER|PAYMENTPOSTBACK|PAYMENTGATEWAY|PLATFORMEXTENSION|PORTLET|PROMOTIONS|CONSOLRATEADJUSTOR|RESTWEBSERVICES|RESTLET|ADVANCEDREVREC|SCHEDULED|SDFINSTALLATION|SHIPPINGPARTNERS|WEBSERVICES|SUBSCRIBERSCRIPT|SUITELET|TAXCALCULATION|USEREVENT|USERINTERFACE|WORKBOOKBUILDER|WORKFLOW</contexttypes>
+          <eventtypes></eventtypes>
+          <scheduledelay></scheduledelay>
+          <scheduletimeunit></scheduletimeunit>
+          <tostate>[scriptid=customworkflow21.workflowstate201]</tostate>
+          <triggertype></triggertype>
+          <waitforworkflow></waitforworkflow>
+          <waitforworkflowstate></waitforworkflowstate>
+          <initcondition>
+            <formula><![CDATA["Printer" IN ("SIT LPC Printer1")]]></formula>
+            <type>VISUAL_BUILDER</type>
+            <parameters>
+              <parameter>
+                <name>Printer</name>
+                <value>[scriptid=customrecord_tc_lr.custrecord_tc_lr_printer]</value>
+              </parameter>
+              <parameter>
+                <name>SIT LPC Printer1</name>
+                <selectrecordtype>[scriptid=customrecord_sit_lpc_printer]</selectrecordtype>
+                <value>[scriptid=customrecord_sit_lpc_printer.val_9165102_6518122_894]</value>
+              </parameter>
+            </parameters>
+          </initcondition>
+        </workflowtransition>
+        <workflowtransition scriptid="workflowtransition392">
+          <buttonaction></buttonaction>
+          <conditionsavedsearch></conditionsavedsearch>
+          <contexttypes>ACTION|BANKCONNECTIVITY|BANKSTATEMENTPARSER|BUNDLEINSTALLATION|CLIENT|CSVIMPORT|CUSTOMGLLINES|CUSTOMMASSUPDATE|RECORDACTION|CUSTOMTOOL|DATASETBUILDER|DEBUGGER|EMAILCAPTURE|EVENTSUBSCRIBER|FICONNECTIVITY|FIPARSER|MAPREDUCE|OCRPLUGIN|OFFLINECLIENT|OTHER|PAYMENTPOSTBACK|PAYMENTGATEWAY|PLATFORMEXTENSION|PORTLET|PROMOTIONS|CONSOLRATEADJUSTOR|RESTWEBSERVICES|RESTLET|ADVANCEDREVREC|SCHEDULED|SDFINSTALLATION|SHIPPINGPARTNERS|WEBSERVICES|SUBSCRIBERSCRIPT|SUITELET|TAXCALCULATION|USEREVENT|USERINTERFACE|WORKBOOKBUILDER|WORKFLOW</contexttypes>
+          <eventtypes></eventtypes>
+          <scheduledelay></scheduledelay>
+          <scheduletimeunit></scheduletimeunit>
+          <tostate>[scriptid=customworkflow21.workflowstate202]</tostate>
+          <triggertype></triggertype>
+          <waitforworkflow></waitforworkflow>
+          <waitforworkflowstate></waitforworkflowstate>
+          <initcondition>
+            <formula><![CDATA["Printer" IN ("SIT LPC Printer1")]]></formula>
+            <type>VISUAL_BUILDER</type>
+            <parameters>
+              <parameter>
+                <name>Printer</name>
+                <value>[scriptid=customrecord_tc_lr.custrecord_tc_lr_printer]</value>
+              </parameter>
+              <parameter>
+                <name>SIT LPC Printer1</name>
+                <selectrecordtype>[scriptid=customrecord_sit_lpc_printer]</selectrecordtype>
+                <value>[scriptid=customrecord_sit_lpc_printer.val_9165101_6518122_952]</value>
+              </parameter>
+            </parameters>
+          </initcondition>
+        </workflowtransition>
       </workflowtransitions>
     </workflowstate>
     <workflowstate scriptid="workflowstate129">
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Palm Packaging Label Printer</name>
-      <positionx>123</positionx>
-      <positiony>183</positiony>
+      <positionx>343</positionx>
+      <positiony>3</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction281">
           <conditionsavedsearch></conditionsavedsearch>
@@ -688,8 +742,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Palm Shipping Zebra ZT410</name>
-      <positionx>293</positionx>
-      <positiony>183</positiony>
+      <positionx>-107</positionx>
+      <positiony>143</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction282">
           <conditionsavedsearch></conditionsavedsearch>
@@ -826,8 +880,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Calg Shipping Zebra ZT410</name>
-      <positionx>613</positionx>
-      <positiony>183</positiony>
+      <positionx>603</positionx>
+      <positiony>3</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction283">
           <conditionsavedsearch></conditionsavedsearch>
@@ -964,8 +1018,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Calg Zebra ZT410</name>
-      <positionx>793</positionx>
-      <positiony>183</positiony>
+      <positionx>773</positionx>
+      <positiony>3</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction284">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1102,8 +1156,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Palm Hardware Label Printer ZD421</name>
-      <positionx>293</positionx>
-      <positiony>323</positiony>
+      <positionx>353</positionx>
+      <positiony>143</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction316">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1240,8 +1294,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Calgary Shipping Printer ZD421</name>
-      <positionx>623</positionx>
-      <positiony>323</positiony>
+      <positionx>593</positionx>
+      <positiony>133</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction317">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1378,8 +1432,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Palm ZDesigner</name>
-      <positionx>43</positionx>
-      <positiony>323</positiony>
+      <positionx>203</positionx>
+      <positiony>143</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction368">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1516,8 +1570,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>ZDesigner ZD421-300dpi ZPL</name>
-      <positionx>793</positionx>
-      <positiony>323</positiony>
+      <positionx>783</positionx>
+      <positiony>263</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction441">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1654,8 +1708,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Communitech ZD421</name>
-      <positionx>163</positionx>
-      <positiony>413</positiony>
+      <positionx>263</positionx>
+      <positiony>263</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction442">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1792,8 +1846,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>ZDesigner ZT410-300dpi ZPL (Blending)</name>
-      <positionx>963</positionx>
-      <positiony>263</positiony>
+      <positionx>953</positionx>
+      <positiony>133</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction443">
           <conditionsavedsearch></conditionsavedsearch>
@@ -1930,8 +1984,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>ZDesigner ZT410-300dpi ZPL(Compunding)</name>
-      <positionx>633</positionx>
-      <positiony>433</positiony>
+      <positionx>593</positionx>
+      <positiony>263</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction444">
           <conditionsavedsearch></conditionsavedsearch>
@@ -2068,8 +2122,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>ZDesigner ZT411-300dpi ZPL</name>
-      <positionx>953</positionx>
-      <positiony>113</positiony>
+      <positionx>773</positionx>
+      <positiony>133</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction445">
           <conditionsavedsearch></conditionsavedsearch>
@@ -2206,7 +2260,7 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>ZDesigner ZT411-300dpi ZPL (Jenny)</name>
-      <positionx>183</positionx>
+      <positionx>193</positionx>
       <positiony>3</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction459">
@@ -2344,8 +2398,8 @@
       <description></description>
       <donotexitworkflow>F</donotexitworkflow>
       <name>Palmerston Zebra Samples</name>
-      <positionx>-57</positionx>
-      <positiony>183</positiony>
+      <positionx>-107</positionx>
+      <positiony>3</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction505">
           <conditionsavedsearch></conditionsavedsearch>
@@ -2483,7 +2537,7 @@
       <donotexitworkflow>F</donotexitworkflow>
       <name>PLM_HONEYWELL_PM45_GENERAL</name>
       <positionx>43</positionx>
-      <positiony>93</positiony>
+      <positiony>3</positiony>
       <workflowactions triggertype="ONENTRY">
         <customaction scriptid="workflowaction506">
           <conditionsavedsearch></conditionsavedsearch>
@@ -2510,6 +2564,282 @@
               <valueformula></valueformula>
               <valuejoinfield></valuejoinfield>
               <valueselect>[scriptid=customrecord_sit_lpc_printer.val_9012417_6518122_421]</valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_template]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect>[scriptid=customrecord_sit_lpc_template.val_3950468_6518122_115]</valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_recordtype]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_recordid]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_filters]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_dataentry]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_pa]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_workflows]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_cma]</targetparameter>
+              <valuechecked>F</valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_employeeid]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_print_log_dataset]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+          </parametersettings>
+        </customaction>
+      </workflowactions>
+    </workflowstate>
+    <workflowstate scriptid="workflowstate201">
+      <description></description>
+      <donotexitworkflow>F</donotexitworkflow>
+      <name>Palm_Zebra_ZT230_Portable</name>
+      <positionx>53</positionx>
+      <positiony>143</positiony>
+      <workflowactions triggertype="ONENTRY">
+        <customaction scriptid="workflowaction507">
+          <conditionsavedsearch></conditionsavedsearch>
+          <contexttypes>ACTION|BANKCONNECTIVITY|BANKSTATEMENTPARSER|BUNDLEINSTALLATION|CLIENT|CSVIMPORT|CUSTOMGLLINES|CUSTOMMASSUPDATE|RECORDACTION|CUSTOMTOOL|DATASETBUILDER|DEBUGGER|EMAILCAPTURE|EVENTSUBSCRIBER|FICONNECTIVITY|FIPARSER|MAPREDUCE|OCRPLUGIN|OFFLINECLIENT|OTHER|PAYMENTPOSTBACK|PAYMENTGATEWAY|PLATFORMEXTENSION|PORTLET|PROMOTIONS|CONSOLRATEADJUSTOR|RESTWEBSERVICES|RESTLET|ADVANCEDREVREC|SCHEDULED|SDFINSTALLATION|SHIPPINGPARTNERS|WEBSERVICES|SUBSCRIBERSCRIPT|SUITELET|TAXCALCULATION|USEREVENT|USERINTERFACE|WORKBOOKBUILDER|WORKFLOW</contexttypes>
+          <eventtypes></eventtypes>
+          <isinactive>F</isinactive>
+          <resultfield></resultfield>
+          <scheduledelay></scheduledelay>
+          <schedulemode>DELAY</schedulemode>
+          <schedulerecurrence></schedulerecurrence>
+          <scheduletimeofday></scheduletimeofday>
+          <scheduletimeunit></scheduletimeunit>
+          <scripttype>[scriptid=customscript_sit_lpc_printlabels_wa]</scripttype>
+          <initcondition>
+            <formula></formula>
+            <type>VISUAL_BUILDER</type>
+          </initcondition>
+          <parametersettings>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_printer]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect>[scriptid=customrecord_sit_lpc_printer.val_9165102_6518122_894]</valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_template]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect>[scriptid=customrecord_sit_lpc_template.val_3950468_6518122_115]</valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_recordtype]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_recordid]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_filters]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_dataentry]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_pa]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_workflows]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_cma]</targetparameter>
+              <valuechecked>F</valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_employeeid]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_print_log_dataset]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect></valueselect>
+              <valuetext></valuetext>
+            </parametersetting>
+          </parametersettings>
+        </customaction>
+      </workflowactions>
+    </workflowstate>
+    <workflowstate scriptid="workflowstate202">
+      <description></description>
+      <donotexitworkflow>F</donotexitworkflow>
+      <name>Palm_Zebra_ZT230_Shipping</name>
+      <positionx>-27</positionx>
+      <positiony>263</positiony>
+      <workflowactions triggertype="ONENTRY">
+        <customaction scriptid="workflowaction508">
+          <conditionsavedsearch></conditionsavedsearch>
+          <contexttypes>ACTION|BANKCONNECTIVITY|BANKSTATEMENTPARSER|BUNDLEINSTALLATION|CLIENT|CSVIMPORT|CUSTOMGLLINES|CUSTOMMASSUPDATE|RECORDACTION|CUSTOMTOOL|DATASETBUILDER|DEBUGGER|EMAILCAPTURE|EVENTSUBSCRIBER|FICONNECTIVITY|FIPARSER|MAPREDUCE|OCRPLUGIN|OFFLINECLIENT|OTHER|PAYMENTPOSTBACK|PAYMENTGATEWAY|PLATFORMEXTENSION|PORTLET|PROMOTIONS|CONSOLRATEADJUSTOR|RESTWEBSERVICES|RESTLET|ADVANCEDREVREC|SCHEDULED|SDFINSTALLATION|SHIPPINGPARTNERS|WEBSERVICES|SUBSCRIBERSCRIPT|SUITELET|TAXCALCULATION|USEREVENT|USERINTERFACE|WORKBOOKBUILDER|WORKFLOW</contexttypes>
+          <eventtypes></eventtypes>
+          <isinactive>F</isinactive>
+          <resultfield></resultfield>
+          <scheduledelay></scheduledelay>
+          <schedulemode>DELAY</schedulemode>
+          <schedulerecurrence></schedulerecurrence>
+          <scheduletimeofday></scheduletimeofday>
+          <scheduletimeunit></scheduletimeunit>
+          <scripttype>[scriptid=customscript_sit_lpc_printlabels_wa]</scripttype>
+          <initcondition>
+            <formula></formula>
+            <type>VISUAL_BUILDER</type>
+          </initcondition>
+          <parametersettings>
+            <parametersetting>
+              <targetparameter>[scriptid=customscript_sit_lpc_printlabels_wa.custscript_sit_lpc_pl_wa_printer]</targetparameter>
+              <valuechecked></valuechecked>
+              <valuedate></valuedate>
+              <valuefield></valuefield>
+              <valueformula></valueformula>
+              <valuejoinfield></valuejoinfield>
+              <valueselect>[scriptid=customrecord_sit_lpc_printer.val_9165101_6518122_952]</valueselect>
               <valuetext></valuetext>
             </parametersetting>
             <parametersetting>

@@ -934,6 +934,66 @@
             </parameters>
           </initcondition>
         </sendemailaction>
+        <sendemailaction scriptid="workflowaction504">
+          <attachmentfield></attachmentfield>
+          <attachmentfile></attachmentfile>
+          <attachmentjoinfield></attachmentjoinfield>
+          <attachmenttype>SPECIFIC</attachmenttype>
+          <body>HELLO,&lt;br&gt;&lt;br&gt;EXPENSE RECORD REQUIRES YOUR APPROVAL,&lt;br&gt;&lt;br&gt;Please find the attached record link to verify expense report,&lt;br&gt;&lt;br&gt;Thanks</body>
+          <conditionsavedsearch></conditionsavedsearch>
+          <contexttypes>ACTION|AGENTICCOMMERCE|BANKCONNECTIVITY|BANKSTATEMENTPARSER|BUNDLEINSTALLATION|CLIENT|CSVIMPORT|CUSTOMGLLINES|CUSTOMMASSUPDATE|RECORDACTION|CUSTOMTOOL|DATASETBUILDER|DEBUGGER|EMAILCAPTURE|EVENTSUBSCRIBER|FICONNECTIVITY|FIPARSER|MAPREDUCE|OCRPLUGIN|OFFLINECLIENT|OTHER|PAYMENTPOSTBACK|PAYMENTGATEWAY|PLATFORMEXTENSION|PORTLET|PROMOTIONS|CONSOLRATEADJUSTOR|RESTWEBSERVICES|RESTLET|ADVANCEDREVREC|SCHEDULED|SDFINSTALLATION|SHIPPINGPARTNERS|WEBSERVICES|SUBSCRIBERSCRIPT|TAXCALCULATION|USEREVENT|USERINTERFACE|WORKFLOW</contexttypes>
+          <eventtypes></eventtypes>
+          <includeformat>PDF</includeformat>
+          <includerecordlink>T</includerecordlink>
+          <includetransaction>T</includetransaction>
+          <isinactive>F</isinactive>
+          <recipientbccemail></recipientbccemail>
+          <recipientccemail></recipientccemail>
+          <recipientemail></recipientemail>
+          <recipientfield>STDBODYNEXTAPPROVER</recipientfield>
+          <recipientjoinfield></recipientjoinfield>
+          <recipienttype>FIELD</recipienttype>
+          <scheduledelay></scheduledelay>
+          <schedulemode>DELAY</schedulemode>
+          <schedulerecurrence></schedulerecurrence>
+          <scheduletimeofday></scheduletimeofday>
+          <scheduletimeunit></scheduletimeunit>
+          <senderfield>STDBODYENTITYEMPLOYEE</senderfield>
+          <senderjoinfield></senderjoinfield>
+          <sendertype>FIELD</sendertype>
+          <subject>EXPENSE {tranid} FOR APPROVAL..!!</subject>
+          <template></template>
+          <usetemplate>F</usetemplate>
+          <initcondition>
+            <formula><![CDATA["Entity (Employee)" NOT IN ("Employee1","Employee2","Employee3") AND isChecked("Created By Expense App") = 'F']]></formula>
+            <type>VISUAL_BUILDER</type>
+            <parameters>
+              <parameter>
+                <name>Entity (Employee)</name>
+                <value>STDBODYENTITYEMPLOYEE</value>
+              </parameter>
+              <parameter>
+                <name>Employee1</name>
+                <selectrecordtype>-4</selectrecordtype>
+                <value>[ACCOUNT_SPECIFIC_VALUE]</value>
+              </parameter>
+              <parameter>
+                <name>Employee2</name>
+                <selectrecordtype>-4</selectrecordtype>
+                <value>[ACCOUNT_SPECIFIC_VALUE]</value>
+              </parameter>
+              <parameter>
+                <name>Employee3</name>
+                <selectrecordtype>-4</selectrecordtype>
+                <value>[ACCOUNT_SPECIFIC_VALUE]</value>
+              </parameter>
+              <parameter>
+                <name>Created By Expense App</name>
+                <value>[scriptid=custbody_tc_created_by_expense_app]</value>
+              </parameter>
+            </parameters>
+          </initcondition>
+        </sendemailaction>
       </workflowactions>
       <workflowactions triggertype="BEFORELOAD">
         <addbuttonaction scriptid="workflowaction99">
@@ -1096,7 +1156,7 @@
           <attachmenttype>SPECIFIC</attachmenttype>
           <body>HELLO,&lt;br&gt;&lt;br&gt;EXPENSE RECORD REQUIRES YOUR APPROVAL,&lt;br&gt;&lt;br&gt;Please find the attached record link to verify expense report,&lt;br&gt;&lt;br&gt;Thanks</body>
           <conditionsavedsearch></conditionsavedsearch>
-          <contexttypes>ACTION|BANKCONNECTIVITY|BANKSTATEMENTPARSER|BUNDLEINSTALLATION|CLIENT|CSVIMPORT|CUSTOMGLLINES|CUSTOMMASSUPDATE|RECORDACTION|DATASETBUILDER|DEBUGGER|EMAILCAPTURE|FICONNECTIVITY|FIPARSER|MAPREDUCE|OCRPLUGIN|OFFLINECLIENT|OTHER|PAYMENTPOSTBACK|PAYMENTGATEWAY|PLATFORMEXTENSION|PORTLET|PROMOTIONS|CONSOLRATEADJUSTOR|RESTWEBSERVICES|RESTLET|ADVANCEDREVREC|SCHEDULED|SDFINSTALLATION|SHIPPINGPARTNERS|WEBSERVICES|SUITELET|TAXCALCULATION|USEREVENT|USERINTERFACE|WORKBOOKBUILDER|WORKFLOW</contexttypes>
+          <contexttypes>SUITELET</contexttypes>
           <eventtypes></eventtypes>
           <includeformat>PDF</includeformat>
           <includerecordlink>T</includerecordlink>
@@ -1120,7 +1180,7 @@
           <template></template>
           <usetemplate>F</usetemplate>
           <initcondition>
-            <formula><![CDATA["Entity (Employee)" NOT IN ("Employee1","Employee2","Employee3")]]></formula>
+            <formula><![CDATA["Entity (Employee)" NOT IN ("Employee1","Employee2","Employee3") AND isChecked("Created By Expense App") = 'T']]></formula>
             <type>VISUAL_BUILDER</type>
             <parameters>
               <parameter>
@@ -1141,6 +1201,10 @@
                 <name>Employee3</name>
                 <selectrecordtype>-4</selectrecordtype>
                 <value>[ACCOUNT_SPECIFIC_VALUE]</value>
+              </parameter>
+              <parameter>
+                <name>Created By Expense App</name>
+                <value>[scriptid=custbody_tc_created_by_expense_app]</value>
               </parameter>
             </parameters>
           </initcondition>

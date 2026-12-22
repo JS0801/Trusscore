@@ -39,7 +39,7 @@ define(['N/search','N/ui/message','N/error','N/format','N/runtime'], (search,mes
         const why=reason(ctx.newRecord);
         if (!why) return;
         ctx.form.addPageInitMessage({type:message.Type.WARNING,title:'Vendor bill approval on hold',message:why+guidance});
-        for (const n of [188,189,242,243,485,486]) {
+        for (const n of [632,633,965,966,1506,1507]) {
             const id='custpageworkflow'+n;
             if(ctx.form.getButton({id})) ctx.form.removeButton({id});
         }

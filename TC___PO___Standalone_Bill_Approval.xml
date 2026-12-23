@@ -2037,7 +2037,7 @@
           <label>Approve</label>
           <saverecordfirst>T</saverecordfirst>
           <initcondition>
-            <formula><![CDATA["Next Approver" IN ("Current User")]]></formula>
+            <formula><![CDATA[( "Next Approver" IN ("Current User") OR "User" IN ("Employee1") )]]></formula>
             <type>VISUAL_BUILDER</type>
             <parameters>
               <parameter>
@@ -2048,6 +2048,15 @@
                 <name>Current User</name>
                 <selectrecordtype>-4</selectrecordtype>
                 <value>@CURRENTUSER@</value>
+              </parameter>
+              <parameter>
+                <name>User</name>
+                <value>STDUSERUSER</value>
+              </parameter>
+              <parameter>
+                <name>Employee1</name>
+                <selectrecordtype>-4</selectrecordtype>
+                <value>[ACCOUNT_SPECIFIC_VALUE]</value>
               </parameter>
             </parameters>
           </initcondition>
@@ -2063,7 +2072,7 @@
           <label>Reject</label>
           <saverecordfirst>T</saverecordfirst>
           <initcondition>
-            <formula><![CDATA["Next Approver" IN ("Current User")]]></formula>
+            <formula><![CDATA[( "Next Approver" IN ("Current User") OR "User" IN ("Employee1") )]]></formula>
             <type>VISUAL_BUILDER</type>
             <parameters>
               <parameter>
@@ -2074,6 +2083,15 @@
                 <name>Current User</name>
                 <selectrecordtype>-4</selectrecordtype>
                 <value>@CURRENTUSER@</value>
+              </parameter>
+              <parameter>
+                <name>User</name>
+                <value>STDUSERUSER</value>
+              </parameter>
+              <parameter>
+                <name>Employee1</name>
+                <selectrecordtype>-4</selectrecordtype>
+                <value>[ACCOUNT_SPECIFIC_VALUE]</value>
               </parameter>
             </parameters>
           </initcondition>

@@ -13,7 +13,11 @@ define(['N/currentRecord','N/search','N/log'],function(currentRecord,search,log)
     var sublistName = context.sublistId;
     var sublistFieldName = context.fieldId;
     try {
-      if(sublistFieldName == 'quantity' && sublistName == 'item'){
+      //if(sublistFieldName == 'quantity' && sublistName == 'item'){
+      if (sublistName == 'item' &&
+    (sublistFieldName == 'quantity' ||
+    (record.type == 'returnauthorization' &&
+    (sublistFieldName == 'rate' || sublistFieldName == 'custcol_tc_discount')))) {
   
   
   
